@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#10262b" />
+    <meta
+      name="description"
+      content="CardioZen, votre espace personnel de respiration et de relaxation."
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="assets/icon-192.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="catalog.js"></script>
+    <script defer src="audio.js"></script>
+    <script defer src="app.js"></script>
+    <title>CardioZen — Respirez, à votre rythme</title>
+  </head>
+  <body>
+    <div id="landscape" class="landscape ocean" aria-hidden="true">
+      <div class="scene-image" id="sceneImage"></div>
+      <canvas id="sceneMotion"></canvas>
+    </div>
+    <div class="shade" aria-hidden="true"></div>
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="CardioZen, accueil"
+        ><span class="brand-icon"><span></span><i></i><b></b></span
+        ><span
+          >Cardio<span class="brand-accent">Zen</span
+          ><small>Votre espace de calme</small></span
+        ></a
+      >
+      <div class="header-actions">
+        <button id="historyButton" class="glass-button">
+          <span aria-hidden="true">◷</span> <span>Historique</span>
+        </button>
+        <button
+          id="nightButton"
+          class="icon-button"
+          title="Mode nocturne"
+          aria-label="Mode nocturne"
+          aria-pressed="false"
+        >
+          ☾
+        </button>
+        <button
+          id="fullscreenButton"
+          class="icon-button"
+          title="Plein écran"
+          aria-label="Plein écran"
+        >
+          ⛶
+        </button>
+        <button
+          id="settingsButton"
+          class="icon-button"
+          title="Préférences"
+          aria-label="Préférences"
+        >
+          ⚙
+        </button>
+      </div>
+    </header>
+    <main id="home">
+      <div class="workspace">
+        <section class="practice" aria-labelledby="phaseTitle">
+          <div class="practice-top">
+            <span class="scene-indicator"
+              ><span class="live-dot"></span><span id="sceneName">Océan</span></span
+            ><button class="text-button" id="focusButton" aria-pressed="false">
+              Mode immersion <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+          <div class="guide">
+            <div class="session-pill" id="sessionLabel">Cohérence cardiaque · 5 min</div>
+            <h1 id="phaseTitle" aria-live="polite">Respirez à votre rythme.</h1>
+            <p id="phaseDetail">Installez-vous confortablement et suivez la vague.</p>
+            <div class="wave-wrap">
+              <canvas
+                id="breathWave"
+                aria-label="Vague de guidage respiratoire"
+                role="img"
+              ></canvas
+              ><span class="wave-label inhale">INSPIRER</span
+              ><span class="wave-label exhale">EXPIRER</span>
+            </div>
+            <div class="timing">
+              <div id="timer" class="timer" aria-label="Temps restant">05:00</div>
+              <div
+                class="progress"
+                role="progressbar"
+                aria-label="Progression de la séance"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+                id="progress"
+              >
+                <div id="progressFill"></div>
+              </div>
+              <p id="timingCaption">5 s d’inspiration · 5 s d’expiration</p>
+            </div>
+            <div class="session-actions">
+              <button class="primary" id="startButton">
+                <span aria-hidden="true">▶</span> Démarrer</button
+              ><button class="secondary" id="pauseButton" disabled>
+                <span aria-hidden="true">Ⅱ</span> Pause</button
+              ><button class="secondary" id="endButton" disabled>
+                <span aria-hidden="true">■</span> Terminer
+              </button>
+            </div>
+            <p class="guide-note">
+              Guide de respiration · Aucune mesure cardiaque sur cette vague
+            </p>
+          </div>
+          <div class="practice-bottom">
+            <span id="sceneCaption">Coucher de soleil · Vagues douces</span
+            ><button id="muteButton" class="text-button" aria-pressed="false">
+              <span id="muteIcon" aria-hidden="true">♫</span>
+              <span id="muteLabel">Son activé</span>
+            </button>
+          </div>
+        </section>
+        <aside class="controls" aria-label="Configuration de la séance">
+          <section class="control-section">
+            <div class="section-title">
+              <h2>Votre séance</h2>
+              <span class="subtle">Durée</span>
+            </div>
+            <div id="modes" class="modes"></div>
+            <label class="field custom-duration" id="customDurationRow" hidden
+              >Durée personnalisée (min)<input
+                id="customDuration"
+                type="number"
+                min="1"
+                max="120"
+                value="5"
+                step="1"
+            /></label>
+          </section>
+          <section class="control-section">
+            <div class="section-title">
+              <h2>Respiration</h2>
+              <span class="subtle">Secondes</span>
+            </div>
+            <div class="breath-fields">
+              <label class="field"
+                >Inspiration
+                <input id="inhale" type="number" min="1" max="30" step="1" value="5" /></label
+              ><label class="field"
+                >Expiration
+                <input id="exhale" type="number" min="1" max="30" step="1" value="5"
+              /></label>
+            </div>
+          </section>
+          <section class="control-section sound-section">
+            <div class="section-title">
+              <h2>Ambiance sonore</h2>
+              <span aria-hidden="true" class="subtle">♫</span>
+            </div>
+            <label class="sound-line"
+              ><span>Sons naturels</span
+              ><select id="natureSelect" aria-label="Choix des sons naturels"></select
+            ></label>
+            <div class="range-row">
+              <input
+                type="range"
+                id="natureVolume"
+                min="0"
+                max="100"
+                value="55"
+                aria-label="Volume des sons naturels"
+              /><output id="natureValue">55 %</output>
+            </div>
+            <div id="natureMix" class="nature-mix" hidden></div>
+            <label class="sound-line"
+              ><span>Musique</span
+              ><select id="musicSelect" aria-label="Choix de la musique"></select
+            ></label>
+            <div class="range-row">
+              <input
+                type="range"
+                id="musicVolume"
+                min="0"
+                max="100"
+                value="35"
+                aria-label="Volume de la musique"
+              /><output id="musicValue">35 %</output>
+            </div>
+            <button class="text-button import-link" id="importMusicButton">
+              ＋ Importer une musique
+            </button>
+          </section>
+          <section class="control-section heart-section">
+            <div class="section-title">
+              <h2>Rythme cardiaque</h2>
+              <span aria-hidden="true" class="subtle">♡</span>
+            </div>
+            <p class="small-text">Facultatif · Mesure personnelle en bpm</p>
+            <div class="heart-row">
+              <label class="field"
+                >Avant la séance<input
+                  id="beforeRate"
+                  type="number"
+                  min="1"
+                  max="300"
+                  step="1"
+                  placeholder="—"
+                  inputmode="numeric" /></label
+              ><button
+                id="bluetoothButton"
+                class="secondary bluetooth"
+                title="Connecter un cardiofréquencemètre Bluetooth"
+              >
+                Bluetooth
+              </button>
+            </div>
+            <p id="thresholdHint" class="threshold-hint" hidden></p>
+            <p id="bluetoothStatus" class="small-text" aria-live="polite"></p>
+            <button class="text-button" id="useBluetooth" hidden>
+              Utiliser la mesure reçue
+            </button>
+          </section>
+        </aside>
+      </div>
+      <section class="universes" aria-labelledby="universeTitle">
+        <div class="universe-header">
+          <div>
+            <h2 id="universeTitle">Choisissez votre univers</h2>
+            <p>Un paysage et son ambiance pour chaque envie.</p>
+          </div>
+          <button id="importImageButton" class="glass-button">
+            ＋ <span>Importer une image</span>
+          </button>
+        </div>
+        <div class="scene-grid" id="sceneGrid"></div>
+      </section>
+    </main>
+    <footer>
+      <span>CardioZen · Un outil de bien-être, pas un dispositif médical.</span>
+      <div>
+        <button id="aboutButton" class="text-button">À propos &amp; licences</button
+        ><button class="text-button" id="installButton">Installer</button
+        ><span id="offlineStatus" aria-live="polite">Mode local</span>
+      </div>
+    </footer>
+    <div id="toast" class="toast" role="status" hidden></div>
+    <input id="imageFile" type="file" accept="image/*" hidden /><input
+      id="musicFile"
+      type="file"
+      accept="audio/*"
+      hidden
+    />
+    <dialog id="settingsDialog">
+      <div class="dialog-header">
+        <div>
+          <h2>Préférences</h2>
+          <p>Créez un espace qui vous ressemble.</p>
+        </div>
+        <button class="icon-button close" aria-label="Fermer">×</button>
+      </div>
+      <div class="dialog-content">
+        <h3>Vague respiratoire</h3>
+        <label class="setting-row"
+          >Couleur de la vague <input id="waveColor" type="color" value="#9debd9" /></label
+        ><label class="setting-row"
+          >Amplitude
+          <input id="waveAmplitude" type="range" min="20" max="90" value="56" /><output
+            id="amplitudeValue"
+            >56 %</output
+          ></label
+        ><label class="setting-row"
+          >Luminosité de la vague
+          <input id="waveGlow" type="range" min="10" max="100" value="75" /><output
+            id="glowValue"
+            >75 %</output
+          ></label
+        ><label class="setting-row"
+          >Luminosité du paysage
+          <input id="brightness" type="range" min="25" max="100" value="87" /><output
+            id="brightnessValue"
+            >87 %</output
+          ></label
+        >
+        <h3>Confidentialité et confort</h3>
+        <label class="toggle-row"
+          >Masquer les chiffres pendant la séance<input
+            id="hideNumbers"
+            type="checkbox" /></label
+        ><label class="toggle-row"
+          >Mode nocturne<input id="nightSetting" type="checkbox" /></label
+        ><label class="toggle-row"
+          >Réduire les animations du paysage<input id="reduceMotion" type="checkbox" /></label
+        ><label class="setting-row threshold-setting"
+          >Seuil personnel (bpm)<input
+            id="threshold"
+            type="number"
+            min="1"
+            max="300"
+            step="1"
+            placeholder="Aucun"
+        /></label>
+        <p class="small-text">
+          Une suggestion facultative de pause lorsque vous saisissez une valeur égale ou
+          supérieure à votre repère personnel. Ce repère ne constitue aucun seuil médical.
+        </p>
+      </div>
+      <div class="dialog-footer"><button class="primary close">Fermer</button></div>
+    </dialog>
+    <dialog id="historyDialog">
+      <div class="dialog-header">
+        <div>
+          <h2>Votre historique</h2>
+          <p>Vos séances et vos mesures saisies ou enregistrées.</p>
+        </div>
+        <button class="icon-button close" aria-label="Fermer">×</button>
+      </div>
+      <div class="dialog-content">
+        <div id="historyStats" class="history-stats"></div>
+        <h3>Évolution du rythme cardiaque</h3>
+        <p class="small-text" id="chartNote">Mesures réellement enregistrées, en bpm.</p>
+        <div id="chartEmpty" class="empty">
+          Ajoutez une mesure avant ou après une séance pour afficher le graphique.
+        </div>
+        <canvas
+          id="historyChart"
+          role="img"
+          aria-label="Graphique des mesures cardiaques enregistrées"
+          hidden
+        ></canvas>
+        <h3>Séances</h3>
+        <div id="historyList" class="history-list"></div>
+      </div>
+      <div class="dialog-footer">
+        <button id="exportHistory" class="secondary">Exporter CSV</button
+        ><button id="clearHistory" class="text-button danger">Effacer l’historique</button>
+      </div>
+    </dialog>
+    <dialog id="doneDialog">
+      <div class="dialog-header">
+        <div>
+          <h2 id="doneTitle">Votre séance est terminée.</h2>
+          <p id="doneDescription"></p>
+        </div>
+      </div>
+      <form id="doneForm" class="dialog-content">
+        <p>Si vous le souhaitez, notez votre rythme cardiaque après la séance.</p>
+        <label class="field after-field"
+          >Après la séance (bpm)<input
+            id="afterRate"
+            type="number"
+            min="1"
+            max="300"
+            step="1"
+            inputmode="numeric"
+            placeholder="—" /></label
+        ><button id="useAfterBluetooth" type="button" class="text-button" hidden>
+          Utiliser la mesure Bluetooth reçue
+        </button>
+        <p class="small-text">Vous pouvez aussi laisser ce champ vide.</p>
+        <div class="dialog-footer">
+          <button type="submit" class="primary">Enregistrer</button
+          ><button type="button" id="skipAfter" class="secondary">Sans mesure après</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="aboutDialog">
+      <div class="dialog-header">
+        <div>
+          <h2>À propos de CardioZen</h2>
+          <p>Gratuit · Sans compte · Sans publicité</p>
+        </div>
+        <button class="icon-button close" aria-label="Fermer">×</button>
+      </div>
+      <div class="dialog-content">
+        <p>
+          CardioZen est un outil de bien-être et de respiration guidée. La vague ne représente
+          aucune mesure du cœur. Écoutez votre corps et respirez sans forcer.
+        </p>
+        <p>
+          En France, appelez le 15 ou le 112 en cas de palpitations accompagnées de douleur
+          thoracique, de malaise ou de difficulté à respirer.
+          <a href="https://www.ameli.fr/node/738753" target="_blank" rel="noopener"
+            >Source Assurance Maladie</a
+          >.
+        </p>
+        <h3>Vos données</h3>
+        <p>
+          Préférences, séances, mesures et fichiers importés sont conservés dans le navigateur,
+          sur cet appareil. Le mode privé ou l’effacement des données du site peuvent les
+          supprimer. Aucune transmission externe.
+        </p>
+        <h3>Ressources</h3>
+        <p>
+          Les paysages sont des créations originales générées pour CardioZen. Les
+          enregistrements et les musiques sont distribués sous licence libre.
+          <a href="credits.html" target="_blank" rel="noopener"
+            >Crédits et licences détaillés</a
+          >.
+        </p>
+        <h3>Bluetooth</h3>
+        <p>
+          Connexion expérimentale aux capteurs BLE utilisant le service standard Heart Rate. Un
+          navigateur prenant en charge Web Bluetooth et une origine HTTPS ou localhost sont
+          nécessaires. La compatibilité matérielle dépend du capteur et du navigateur.
+        </p>
+      </div>
+      <div class="dialog-footer"><button class="primary close">Fermer</button></div>
+    </dialog>
+    <dialog id="installDialog">
+      <div class="dialog-header">
+        <div>
+          <h2>Installer CardioZen</h2>
+          <p>Retrouvez votre espace de calme sur votre appareil.</p>
+        </div>
+        <button class="icon-button close" aria-label="Fermer">×</button>
+      </div>
+      <div class="dialog-content">
+        <p id="installInstruction"></p>
+        <p class="small-text">
+          Attendez l’indication « Hors connexion prêt » avant de couper Internet ou d’arrêter
+          le serveur local.
+        </p>
+      </div>
+      <div class="dialog-footer"><button class="primary close">Compris</button></div>
+    </dialog>
+  </body>
+</html>
